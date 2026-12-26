@@ -2,7 +2,14 @@
 
 All notable changes to this project are documented here.
 
-## Unreleased
+## 0.3.0
+
+- Unified sandbox audit logging across modules with correlated JSONL events, ordered records, redaction, rotation, capacity management, recovery handling and runtime environment metadata.
+- Added per-tool-call memory, CPU and process limits, with corresponding policy, protocol and SDK support.
+- Windows MXC and Legacy now support interactive TUI sessions, caller-specified profiles, AD callers, verified sandbox setup and worker logon validation.
+- Fixed Linux CPU quota calculation for musl builds when the launcher is CPU-affinity restricted.
+- Clarified output-limit behavior and exit codes: stdout and stderr share the task output budget, and exceeding it terminates the task with exit code 125.
+- Improved PTY background job grouping and cross-session process cleanup, plus profile symlink handling and IPv4-mapped IPv6 cloud-metadata protection.
 
 - Added per-call --max-memory-bytes, --max-cpu-percent and --max-processes and corresponding SDK and job.run fields. Windows now defaults to 2 GiB, 50% of machine CPU and 128 processes. Reinstall Legacy with the matching release because older brokers reject these fields.
 - Linux required mode with `devices_default = "allow"` now mounts `/dev/shm` as a separate tmpfs sized to the effective job memory limit. This affects bundled Linux profiles using required mode.
@@ -27,7 +34,7 @@ All notable changes to this project are documented here.
 - Linux jobs can authorize task-private shared memory and descriptor links on demand: a capacity-capped `/dev/shm` plus `/proc/self/fd` links cover Python process pools and Bash exec. Procfs availability is validated, and deny-rule paths are checked both as declared and as resolved so `/proc/self` resolving to the launcher PID cannot hide a conflict.
 - Windows Legacy jobs can run concurrently, and Git command protections are aligned across platform profiles.
 - Cross-platform installers: `packaging/install.sh` and `packaging/install.ps1` resolve the latest non-prerelease release, verify every file against SHA256SUMS, and install deb/rpm packages or a venv with the Python SDK. The README quick start installs packages instead of building from source, with a CI leg exercising the documented first command on all three platforms.
-- `hypershell --version` appends the source revision when built with git metadata (`hypershell 0.2.0 (git <hash>[-dirty])`); source tarballs keep the plain version line. The Python SDK's runtime pinning accepts the well-formed revision suffix.
+- `hypershell --version` appends the source revision when built with git metadata (`hypershell 0.3.0 (git <hash>[-dirty])`); source tarballs keep the plain version line. The Python SDK's runtime pinning accepts the well-formed revision suffix.
 - Fixed: the Windows installer did not recognize checksum records in SHA256SUMS.windows, so published wheels and ZIP archives never passed verification.
 - Fixed: `profile init` bound `${WORKSPACE}` and `${AGENT_ROOT}` with sequential replacements, silently rewriting a workspace path containing literal `${AGENT_ROOT}` text; placeholders are now bound in a single scan and unrepresentable bindings fail closed. Environment variable paths written by init are no longer expanded a second time at runtime.
 - Fixed: `policy check` and `profile validate` reported declarations using `${AGENT_ROOT}` as fully verified because the CLI never binds it; the binding is now reported as missing and `policy explain` fails early with the binding name.
